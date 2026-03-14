@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Quest | Learning Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050810;
+            --accent: #00d2ff;
+            --success: #00f260;
+            --danger: #ff4757;
+            --gold: #ffd700;
+            --card: rgba(15, 23, 42, 0.98);
+        }
+
+        body {
+            background: var(--bg);
+            background-image: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            color: white; font-family: 'Inter', sans-serif;
+            margin: 0; height: 100vh; overflow: hidden;
+        }
+
+        #hype-text {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'Bungee'; font-size: 6rem; z-index: 5000;
+            pointer-events: none; opacity: 0; color: var(--gold);
+            text-shadow: 6px 6px 0px #000, -2px -2px 0px #000, 0 0 40px rgba(255, 215, 0, 0.9);
+            -webkit-text-stroke: 2px black;
+        }
+        .hype-animate { animation: hypePush 1.3s ease-out forwards; }
+        @keyframes hypePush {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -180%) scale(1.5); }
+        }
+
+        nav {
+            display: flex; justify-content: center; gap: 30px; padding: 15px;
+            background: rgba(0,0,0,0.9); border-bottom: 2px solid var(--accent);
+        }
+        .nav-btn { background: none; border: none; color: white; font-family: 'Bungee'; cursor: pointer; font-size: 0.8rem; }
+        .nav-btn:hover { color: var(--accent); }
+
+        .screen { height: 85vh; display: flex; justify-content: center; align-items: center; transition: 0.4s; }
+        .hidden { display: none !important; }
+
+        .glass-card {
+            background: var(--card); padding: 30px; border-radius: 30px;
+            border: 2px solid var(--accent); width: 90%; max-width: 600px; text-align: center;
+            box-shadow: 0 0 40px rgba(0,0,0,1);
+        }
+
+        #balloon-container { margin: 10px auto; width: 70px; height: 90px; }
+        #balloon-visual {
+            width: 100%; height: 100%; background: radial-gradient(circle at 30% 30%, #ff4757, #991b1b);
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+        }
+        .blast-effect { animation: blastPop 0.4s forwards; }
+        @keyframes blastPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(4); opacity: 0.5; filter: brightness(2); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .shard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .shard-btn {
+            background: #0f172a; border: 2px solid var(--accent); padding: 12px;
+            border-radius: 10px; color: white; cursor: pointer; font-family: 'Bungee';
+        }
+
+        .lang-card {
+            cursor: pointer; padding: 20px; border: 1px solid #334155; border-radius: 20px;
+            transition: 0.3s; background: rgba(255,255,255,0.03); text-align: center;
+        }
+        .lang-card:hover { border-color: var(--accent); background: rgba(0, 210, 255, 0.1); transform: translateY(-5px); }
+
+        #custom-pop {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #0f172a; border: 3px solid var(--gold); padding: 30px;
+            border-radius: 24px; z-index: 2000; display: none; text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hype-text">LEGENDARY!</div>
+
+    <nav>
+        <button class="nav-btn" onclick="showScreen('home')">HOME</button>
+        <button class="nav-btn" onclick="showScreen('weapon')">LEARNING</button>
+        <button class="nav-btn" onclick="showScreen('leaderboard')">RANKINGS</button>
+        <button class="nav-btn" onclick="showScreen('about')">ABOUT</button>
+    </nav>
+
+    <div id="custom-pop">
+        <h2 id="pop-title" style="font-family:'Bungee'; color:var(--gold);">SUCCESS</h2>
+        <p id="pop-msg"></p>
+        <button onclick="closePop()" style="padding:10px 30px; font-family:'Bungee'; background:var(--accent); border:none; cursor:pointer; border-radius:5px;">CONTINUE</button>
+    </div>
+
+    <div id="scr-home" class="screen">
+        <div class="glass-card">
+            <h1>GRAND <span style="color:var(--accent)">ENTRANCE</span></h1>
+            <input type="text" id="user-name" placeholder="YOUR HERO NAME..." style="padding:15px; width:80%; border-radius:10px; border:2px solid var(--accent); background:#1e293b; color:white; font-family:'Bungee'; text-align:center; margin-bottom:20px;">
+            <br>
+            <button onclick="saveName()" style="padding:15px 40px; font-family:'Bungee'; background:var(--accent); border:none; border-radius:50px; cursor:pointer;">ENTER GATE</button>
+        </div>
+    </div>
+
+    <div id="scr-weapon" class="screen hidden">
+        <div class="glass-card">
+            <h2>SELECT YOUR <span style="color:var(--accent)">PATH</span></h2>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-top:15px;">
+                <div class="lang-card" onclick="startQuest('Python')"><img src="https://img.icons8.com/color/48/python--v1.png"><br>PYTHON</div>
+                <div class="lang-card" onclick="startQuest('Java')"><img src="https://img.icons8.com/color/48/java-coffee-cup-logo--v1.png"><br>JAVA</div>
+                <div class="lang-card" onclick="startQuest('C++')"><img src="https://img.icons8.com/color/48/c-plus-plus.png"><br>C++</div>
+                <div class="lang-card" onclick="startQuest('HTML')"><img src="https://img.icons8.com/color/48/html-5.png"><br>HTML</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="scr-game" class="screen hidden">
+        <div class="glass-card">
+            <h3 id="lvl-info" style="color:var(--accent)">LEVEL 1</h3>
+            <div id="game-box"></div>
+            <div id="balloon-container"><div id="balloon-visual"></div></div>
+            <div style="font-family:'Bungee';">XP: <span id="xp-count" style="color:var(--success)">0</span></div>
+        </div>
+    </div>
+
+    <div id="scr-about" class="screen hidden">
+        <div class="glass-card">
+            <h1>FUTURE UPDATES</h1>
+            <p><strong>V2.0:</strong> Online Boss Duels</p>
+            <p><strong>V3.0:</strong> Multi-Language Mastery</p>
+            <p>Contact: <strong>support@codequest.dev</strong></p>
+            <button onclick="showScreen('home')" class="nav-btn" style="color:var(--accent)">BACK</button>
+        </div>
+    </div>
+
+    <div id="scr-leaderboard" class="screen hidden">
+        <div class="glass-card">
+            <h1>LEADERBOARD</h1>
+            <p><span id="lb-name">You</span>: <span id="lb-xp">0</span> XP</p>
+        </div>
+    </div>
+
+   <script>
+
+let userName="";
+let xp=0;
+let qIndex=0;
+let selectedLang="";
+let mode="easy";
+
+const hypeWords=["RAMPAGE!","LEGENDARY!","GRAND ENTRANCE!","UNSTOPPABLE!","GODLIKE!"];
+
+
+/* ======================
+GAME DATABASE
+====================== */
+
+const languages={
+
+Python:{
+
+easy:[
+
+{type:"picture",img1:"https://img.icons8.com/color/96/python.png",img2:"https://img.icons8.com/color/96/code.png",answer:"python code"},
+
+{type:"scramble",word:"NOHTYP",hint:"Popular beginner programming language",answer:"python"},
+
+{type:"puzzle",question:"Fill missing keyword",code:"___ my_func():",hint:"Used to define function",answer:"def"},
+
+{type:"scramble",word:"POOL",hint:"Repeats code",answer:"loop"},
+
+{type:"puzzle",question:"Input command",code:"name = ___('Enter')",hint:"Gets user input",answer:"input"},
+
+{type:"scramble",word:"TSIL",hint:"Python data structure",answer:"list"},
+
+{type:"puzzle",question:"List method",code:"mylist.___('item')",hint:"Adds item to list",answer:"append"},
+
+{type:"scramble",word:"ELIF",hint:"Stores program data",answer:"file"},
+
+{type:"puzzle",question:"Length function",code:"___(mylist)",hint:"Counts items",answer:"len"},
+
+{type:"scramble",word:"TUPNI",hint:"User enters data",answer:"input"}
+
+],
+
+
+moderate:[
+
+{type:"scramble",word:"SSALC",hint:"Blueprint of object",answer:"class"},
+
+{type:"puzzle",question:"Condition keyword",code:"___ x > 5:",hint:"Starts decision",answer:"if"},
+
+{type:"scramble",word:"ELIHW",hint:"Loop keyword",answer:"while"},
+
+{type:"puzzle",question:"Import library",code:"import ___",hint:"Math library",answer:"math"},
+
+{type:"scramble",word:"TCEJBO",hint:"Instance of class",answer:"object"},
+
+{type:"puzzle",question:"Print command",code:"___('Hello')",hint:"Displays text",answer:"print"},
+
+{type:"scramble",word:"NOITCNUF",hint:"Reusable code block",answer:"function"},
+
+{type:"puzzle",question:"List length",code:"___(list)",hint:"Counts elements",answer:"len"},
+
+{type:"scramble",word:"ROTARETI",hint:"Used in loops",answer:"iterator"},
+
+{type:"puzzle",question:"Boolean",code:"True ___ False",hint:"Logical operator",answer:"and"}
+
+],
+
+
+hard:[
+
+{type:"scramble",word:"NOISRUCE R",hint:"Function calling itself",answer:"recursion"},
+
+{type:"puzzle",question:"Anonymous function",code:"___ x:x*2",hint:"Python short function",answer:"lambda"},
+
+{type:"scramble",word:"ROTAROCED",hint:"Function modifier",answer:"decorator"},
+
+{type:"puzzle",question:"File context",code:"with open('file') ___ f",hint:"Used in context manager",answer:"as"},
+
+{type:"scramble",word:"ROTARENEG",hint:"Produces values with yield",answer:"generator"},
+
+{type:"puzzle",question:"Import alias",code:"import numpy ___ np",hint:"Alias keyword",answer:"as"},
+
+{type:"scramble",word:"ELUDOM",hint:"Reusable python file",answer:"module"},
+
+{type:"puzzle",question:"Exponent operator",code:"2 ___ 3",hint:"Power operator",answer:"**"},
+
+{type:"scramble",word:"KCAPEGAP",hint:"Collection of modules",answer:"package"},
+
+{type:"puzzle",question:"Exception handling",code:"___:",hint:"Handles errors",answer:"try"}
+
+]
+
+}
+
+};
+
+
+/* ======================
+SCREEN SWITCH
+====================== */
+
+function showScreen(id){
+
+document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+
+document.getElementById('scr-'+id).classList.remove('hidden');
+
+}
+
+
+/* ======================
+SAVE USER
+====================== */
+
+function saveName(){
+
+userName=document.getElementById("user-name").value;
+
+if(!userName) return alert("Enter your name");
+
+document.getElementById("lb-name").innerText=userName;
+
+showScreen("weapon");
+
+}
+
+
+/* ======================
+SELECT LANGUAGE
+====================== */
+
+function startQuest(lang){
+
+selectedLang=lang;
+
+showModeMenu();
+
+}
+
+
+/* ======================
+MODE MENU
+====================== */
+
+function showModeMenu(){
+
+const box=document.getElementById("game-box");
+
+box.innerHTML=`
+
+<h3>Select Mode</h3>
+
+<button class="shard-btn" onclick="startMode('easy')">Easy</button>
+<button class="shard-btn" onclick="startMode('moderate')">Moderate</button>
+<button class="shard-btn" onclick="startMode('hard')">Hard</button>
+
+`;
+
+showScreen("game");
+
+}
+
+
+function startMode(m){
+
+mode=m;
+
+qIndex=0;
+
+loadQuestion();
+
+}
+
+
+/* ======================
+LOAD QUESTION
+====================== */
+
+function loadQuestion(){
+
+const data=languages[selectedLang][mode][qIndex];
+
+const box=document.getElementById("game-box");
+
+document.getElementById("lvl-info").innerText=
+
+`${selectedLang} ${mode.toUpperCase()} LEVEL ${qIndex+1}`;
+
+let html="";
+
+
+if(data.type==="picture"){
+
+html+=`
+
+<div style="display:flex;justify-content:center;gap:20px">
+<img src="${data.img1}" width="100">
+<img src="${data.img2}" width="100">
+</div>
+
+<p>Connect the two pictures and type the concept</p>
+
+<input id="answerInput" placeholder="Your Answer">
+
+<button class="shard-btn" onclick="checkAnswer()">Submit</button>
+
+`;
+
+}
+
+
+if(data.type==="scramble"){
+
+html+=`
+
+<h2>${data.word}</h2>
+
+<p style="color:#aaa">Hint: ${data.hint}</p>
+
+<input id="answerInput" placeholder="Unscramble word">
+
+<button class="shard-btn" onclick="checkAnswer()">Submit</button>
+
+`;
+
+}
+
+
+if(data.type==="puzzle"){
+
+html+=`
+
+<h3>${data.question}</h3>
+
+<div style="font-family:'Bungee';font-size:1.3rem">${data.code}</div>
+
+<p style="color:#aaa">Hint: ${data.hint}</p>
+
+<input id="answerInput" placeholder="Your answer">
+
+<button class="shard-btn" onclick="checkAnswer()">Submit</button>
+
+`;
+
+}
+
+box.innerHTML=html;
+
+}
+
+
+/* ======================
+CHECK ANSWER
+====================== */
+
+function checkAnswer(){
+
+let val=document.getElementById("answerInput").value.toLowerCase();
+
+if(val===languages[selectedLang][mode][qIndex].answer){
+
+xp+=1000;
+
+document.getElementById("xp-count").innerText=xp;
+
+document.getElementById("lb-xp").innerText=xp;
+
+nextQuestion();
+
+}
+
+else{
+
+alert("Incorrect. Try Again!");
+
+}
+
+}
+
+
+function nextQuestion(){
+
+qIndex++;
+
+if(qIndex>=languages[selectedLang][mode].length){
+
+alert("Quest Completed!");
+
+showScreen("weapon");
+
+}
+
+else{
+
+loadQuestion();
+
+}
+
+}
+
+</script>
+</body>
+</html>
